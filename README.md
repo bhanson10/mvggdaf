@@ -14,4 +14,5 @@ When $\boldsymbol{\beta} = [a, \ a]$, *mvggdaf.m* becomes *mvggd.m*, and when $a
 ## References
 [1] L. Hanson, B., Zhao, M., & R. Bewley, T. (2025). An extensible framework for the probabilistic search of stochastically-moving targets characterized by generalized Gaussian distributions or  experimentally-defined regions of interest. Communications in Statistics - Theory and Methods, 1–26. https://doi.org/10.1080/03610926.2024.2439999
 
-[chA_fig2_mvggdaf-eps-converted-to.pdf](https://github.com/user-attachments/files/36560349/chA_fig2_mvggdaf-eps-converted-to.pdf)
+<img width="1618" height="439" alt="chA_fig2_mvggdaf" src="https://github.com/user-attachments/assets/fcf288fe-ac5b-46ff-b6e1-4534556c33d4" />
+
