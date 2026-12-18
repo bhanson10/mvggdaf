@@ -50,17 +50,17 @@ function y = mvggdaf(X, Mu, Sigma, Beta)
 % Copyright 2026 by Benjamin L. Hanson, published under BSD 2-Clause License.
 
 if nargin < 1
-    error(message('stats:mvggdaf:TooFewInputs'));
+    error('mvggdaf:TooFewInputs', 'At least one input argument X is required.');
 elseif ~ismatrix(X)
-    error(message('stats:mvggdaf:InvalidData'));
+    error('mvggdaf:InvalidData', 'X must be a 2-D matrix.');
 end
 
 % Get size of data. Column vectors provisionally interpreted as multiple scalar data.
 [n, d] = size(X);
 if d < 1
-    error(message('stats:mvggdaf:TooFewDimensions'));
+    error('mvggdaf:TooFewDimensions', 'X must have at least one column.');
 elseif d > 3
-    error(message('stats:mvggdaf:TooManyDimensions'));
+    error('mvggdaf:TooManyDimensions', 'MVGGDAF only supports dimensions d <= 3.');
 end
 
 % Handle default/isotropic Beta early by delegating to mvggd
@@ -78,20 +78,20 @@ elseif isvector(Beta) && numel(Beta) == d
 elseif ismatrix(Beta)
     [n3, d3] = size(Beta);
     if d3 ~= d
-        error(message('stats:mvggdaf:ColSizeMismatch'));
+        error('mvggdaf:ColSizeMismatch', 'BETA must have the same number of columns as X.');
     elseif (n3 ~= n) && (n3 ~= 1)
-        error(message('stats:mvggdaf:RowSizeMismatch'));
+        error('mvggdaf:RowSizeMismatch', 'BETA must have either 1 row or the same number of rows as X.');
     end
     if all(Beta == Beta(:,1), 'all')
         y = mvggd(X, Mu, Sigma, Beta(1,1));
         return;
     end
 else
-    error(message('stats:mvggdaf:BadBeta'));
+    error('mvggdaf:BadBeta', 'BETA must be a vector of length D or an N-by-D matrix.');
 end
 
 if any(Beta <= 0, 'all') || any(isnan(Beta), 'all') || any(isinf(Beta), 'all')
-    error(message('stats:mvggdaf:BadBeta'));
+    error('mvggdaf:BadBeta', 'All elements of BETA must be finite positive numbers.');
 end
 
 % Assume zero mean, data are already centered
@@ -102,17 +102,17 @@ elseif isscalar(Mu)
 elseif ismatrix(Mu)
     [n2, d2] = size(Mu);
     if d2 ~= d
-        error(message('stats:mvggdaf:ColSizeMismatch'));
+        error('mvggdaf:ColSizeMismatch', 'MU must have the same number of columns as X.');
     elseif (n2 == 1) || (n2 == n)
         X0 = X - Mu;
     elseif n == 1
         n = n2;
         X0 = X - Mu;
     else
-        error(message('stats:mvggdaf:RowSizeMismatch'));
+        error('mvggdaf:RowSizeMismatch', 'MU must have either 1 row or the same number of rows as X.');
     end
 else
-    error(message('stats:mvggdaf:BadMu'));
+    error('mvggdaf:BadMu', 'MU must be a scalar, a 1-by-D vector, or an N-by-D matrix.');
 end
 
 % Replicate Beta if a single row was provided for multiple observations
@@ -135,14 +135,14 @@ elseif ismatrix(Sigma)
         Sigma = diag(Sigma);
     end
     if sz(1) ~= sz(2)
-        error(message('stats:mvggdaf:BadCovariance'));
+        error('mvggdaf:BadCovariance', 'SIGMA must be a square matrix or a 1-by-D diagonal vector.');
     elseif ~isequal(sz, [d d])
-        error(message('stats:mvggdaf:CovSizeMismatch'));
+        error('mvggdaf:CovSizeMismatch', 'SIGMA must be a D-by-D matrix matching the columns of X.');
     end
     [S, Lambda] = eig(Sigma);
     eigvals = diag(Lambda);
     if any(eigvals <= 0)
-        error(message('stats:mvggdaf:BadMatrixSigma'));
+        error('mvggdaf:BadMatrixSigma', 'SIGMA must be symmetric positive definite.');
     end
     sigmaVec = sqrt(eigvals)';          % 1-by-d
     L = diag(1 ./ sigmaVec);
@@ -167,11 +167,11 @@ elseif ndims(Sigma) == 3
         end
     end
     if sz(1) ~= sz(2)
-        error(message('stats:mvggdaf:BadCovarianceMultiple'));
+        error('mvggdaf:BadCovarianceMultiple', 'Each page of SIGMA must be a square matrix.');
     elseif (sz(1) ~= d) || (sz(2) ~= d)
-        error(message('stats:mvggdaf:CovSizeMismatchMultiple'));
+        error('mvggdaf:CovSizeMismatchMultiple', 'Each page of SIGMA must be D-by-D matching the columns of X.');
     elseif sz(3) ~= n
-        error(message('stats:mvggdaf:CovSizeMismatchPages'));
+        error('mvggdaf:CovSizeMismatchPages', 'The number of pages in SIGMA must match the number of rows in X.');
     end
 
     q = zeros(n, d, 'like', internal.stats.dominantType(X0, Sigma));
@@ -180,7 +180,7 @@ elseif ndims(Sigma) == 3
         if sigmaIsDiag
             eigvals = Sigma(i, :);
             if any(eigvals <= 0)
-                error(message('stats:mvggdaf:BadDiagSigma'));
+                error('mvggdaf:BadDiagSigma', 'All diagonal entries of SIGMA must be strictly positive.');
             end
             sigmaVec = sqrt(eigvals);
             q(i, :) = X0(i, :) ./ sigmaVec;
@@ -188,7 +188,7 @@ elseif ndims(Sigma) == 3
             [S, Lambda] = eig(Sigma(:, :, i));
             eigvals = diag(Lambda);
             if any(eigvals <= 0)
-                error(message('stats:mvggdaf:BadMatrixSigmaMultiple'));
+                error('mvggdaf:BadMatrixSigmaMultiple', 'Each page of SIGMA must be symmetric positive definite.');
             end
             sigmaVec = sqrt(eigvals)';
             L = diag(1 ./ sigmaVec);
@@ -197,7 +197,7 @@ elseif ndims(Sigma) == 3
         sqrtDetSigma(i) = prod(sigmaVec);
     end
 else
-    error(message('stats:mvggdaf:BadCovariance'));
+    error('mvggdaf:BadCovariance', 'SIGMA must be a 2-D matrix or a 3-D array.');
 end
 
 % Compute anisotropic scaling B_tilde, normalization A_tilde, and density y
@@ -214,12 +214,88 @@ switch d
         yBeforeNaNCheck = A_tilde .* exp(-sum((B_tilde .* (q.^2)).^Beta, 2));
 
     case 3
-        % TODO: Implement 3D GGDAF constants and density evaluation
-        error(message('stats:mvggdaf:NotImplemented3D', ...
-            '3D anisotropic flatness formulation is not yet implemented.'));
+        % 3D GGDAF (anisotropic cases):
+        %   B_iso(b, m) = gamma((m+2)/(2*b)) / (m * gamma(m/(2*b)))
+        %   A_iso(b, m) = (B_iso/pi)^(m/2) * (gamma(m/2) * b) / gamma(m/(2*b))
+        B_iso = @(b, m) gamma((m + 2) ./ (2 .* b)) ./ (m .* gamma(m ./ (2 .* b)));
+        A_iso = @(b, m, Bm) ((Bm ./ pi).^(m / 2)) .* (gamma(m / 2) .* b) ./ gamma(m ./ (2 .* b));
+
+        yBeforeNaNCheck = zeros(n, 1, 'like', internal.stats.dominantType(q, Beta));
+
+        % Identify the two anisotropic row types:
+        %   1) Pairwise distinct: b1 ~= b2, b2 ~= b3, b1 ~= b3
+        b1 = Beta(:, 1); b2 = Beta(:, 2); b3 = Beta(:, 3);
+        eq12 = (b1 == b2);
+        eq13 = (b1 == b3);
+        eq23 = (b2 == b3);
+
+        distinctRows = ~eq12 & ~eq13 & ~eq23;
+        if any(distinctRows)
+            Bd = Beta(distinctRows, :);
+            qd = q(distinctRows, :);
+            sd = sqrtDetSigma;
+            if numel(sd) > 1, sd = sd(distinctRows); end
+
+            B1 = B_iso(Bd, 1);
+            A1 = prod(A_iso(Bd, 1, B1), 2) ./ sd;
+            yBeforeNaNCheck(distinctRows) = A1 .* exp(-sum((B1 .* (qd.^2)).^Bd, 2));
+        end
+
+        %   2) Exactly one pair equal: beta_i ~= beta_j == beta_k
+        pairSpecs = [ ...
+            1, 2, 3;  % b2 == b3 ~= b1
+            2, 1, 3;  % b1 == b3 ~= b2
+            3, 1, 2   % b1 == b2 ~= b3
+        ];
+        pairMasks = { ...
+            eq23 & ~eq12, ...
+            eq13 & ~eq12, ...
+            eq12 & ~eq23  ...
+        };
+
+        for p = 1:3
+            mask = pairMasks{p};
+            if ~any(mask), continue; end
+
+            idx_i = pairSpecs(p, 1);
+            idx_j = pairSpecs(p, 2);
+            idx_k = pairSpecs(p, 3);
+
+            bi = Beta(mask, idx_i);
+            bj = Beta(mask, idx_j);  % equals bk
+            qi2 = q(mask, idx_i).^2;
+            qj2 = q(mask, idx_j).^2;
+            qk2 = q(mask, idx_k).^2;
+            sd = sqrtDetSigma;
+            if numel(sd) > 1, sd = sd(mask); end
+
+            Bi = B_iso(bi, 1);
+            Bj = B_iso(bj, 2);
+            A_tilde = (A_iso(bi, 1, Bi) .* A_iso(bj, 2, Bj)) ./ sd;
+
+            % Main diagonal terms
+            exponent = (Bi .* qi2).^bi + (Bj .* qj2).^bj + (Bj .* qk2).^bj;
+
+            % Binomial cross-terms for the equal pair (j, k)
+            crossTerm = zeros(size(bi), 'like', exponent);
+            uniqueBj = unique(bj);
+            for u = 1:numel(uniqueBj)
+                bu = uniqueBj(u);
+                if bu >= 2 && bu == floor(bu)
+                    uMask = (bj == bu);
+                    cSum = zeros(nnz(uMask), 1, 'like', exponent);
+                    for m = 1:(bu - 1)
+                        cSum = cSum + nchoosek(bu, m) .* (qj2(uMask).^(bu - m)) .* (qk2(uMask).^m);
+                    end
+                    crossTerm(uMask) = (Bj(uMask).^bu) .* cSum;
+                end
+            end
+
+            yBeforeNaNCheck(mask) = A_tilde .* exp(-(exponent + crossTerm));
+        end
 
     otherwise
-        error(message('stats:mvggdaf:UnsupportedDimension'));
+        error('mvggdaf:UnsupportedDimension', 'Unsupported dimension d = %d. Expected d = 2 or d = 3.', d);
 end
 
 % Handle isotropic rows in a mixed N-by-D Beta matrix by overwriting with mvggd
@@ -261,6 +337,8 @@ if any(nanInY)
             else
                 y = yBeforeNaNCheck;
             end
+        otherwise
+            y = yBeforeNaNCheck;
     end
 else
     y = yBeforeNaNCheck;
